@@ -4,15 +4,17 @@ FROM teslamate/teslamate:${TESLAMATE_VERSION}
 
 USER root
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends openssh-client ca-certificates \
+    && apt-get install -y --no-install-recommends openssh-client ca-certificates curl \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --system --user-group --create-home --home-dir /var/lib/pdc-agent --shell /usr/sbin/nologin pdc-agent \
     && command -v runuser \
     && command -v setpriv \
+    && command -v curl \
     && test -x /entrypoint.sh
 
 COPY --from=pdc --chmod=0555 /usr/bin/pdc /usr/local/bin/pdc
 COPY --chmod=0555 start-pdc.sh /usr/local/bin/start-teslamate-and-pdc
+COPY --chmod=0555 watchdog-grafana.sh /usr/local/bin/watchdog-grafana
 
 EXPOSE 4000
 ENTRYPOINT ["tini", "-g", "--", "/usr/local/bin/start-teslamate-and-pdc"]
